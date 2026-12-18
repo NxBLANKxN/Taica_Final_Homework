@@ -37,6 +37,6 @@ npm run preview -- --host 127.0.0.1 --port 4180 --strictPort
 - docs/art.md 保存提示詞。docs/phase-1.1.md 記錄上一版驗收，docs/validation.md 為初版。音效署名見 public/assets/audio/credits.txt。材質授權見 public/assets/ceramic/credits.txt。evidence/compare.html 保留 1.0 與 1.1 對照。evidence/ 僅供本機，包含概念原圖與遊戲截圖。
 - Windows 安裝 Edge 後可在建置後執行 `node tests/view.mjs` 與 `node tests/view.mjs --perf`。各自啟動暫時的本機 4179 子路徑伺服器，重新產生同名測試證據。
 
-## 靜態代管備忘
+## GitHub Pages
 
-Vite base 為相對路徑。未來若獲發布授權，Pages 的網站根目錄應放 dist/ 內的 index.html 與 assets/，再測試專案子路徑與重新整理。不要上傳整個工作目錄。本階段未發布。
+[開啟無人泳池](https://nxblankxn.github.io/Taica_Final_Homework/)。Pages 的發布來源使用 GitHub Actions。推送至 `main` 後，`.github/workflows/deploy.yml` 依序安裝鎖定版本、執行測試、建置並檢查入口和烘焙檔，只發布 `dist/`。也可在 Actions 手動重跑。Vite 使用相對路徑，保留專案子目錄。
