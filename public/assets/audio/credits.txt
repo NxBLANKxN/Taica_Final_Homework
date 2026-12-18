@@ -1,0 +1,8 @@
+Water steps, splashes and intermittent shoreline sounds: AGFX
+https://freesound.org/people/AGFX/packs/1253/
+Hard steps: Erdie
+https://freesound.org/people/Erdie/sounds/41579/
+Both sets CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+From Luanti Minetest Game, mods/default/sounds/default_{water,hard}_footstep.{1,2,3}.ogg
+https://github.com/luanti-org/minetest_game/tree/master/mods/default
+Files renamed. Segments, pitch, gain, spatialization and convolution applied during playback.

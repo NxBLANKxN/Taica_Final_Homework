@@ -1,0 +1,6 @@
+Floor Tiles 08 by Rob Tuytel / Poly Haven. CC0 1.0.
+https://polyhaven.com/a/floor_tiles_08
+https://creativecommons.org/publicdomain/zero/1.0/
+2K JPG diffuse, normal (OpenGL) and ARM maps. Files renamed only.
+In-engine retint, repeat, normal strength, relief and roughness adjustments.
+irradiance.bin is generated locally by tools/bake.cpp from this project's architecture.

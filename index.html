@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dreamcore · 無人泳池</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas></canvas>
+<header>
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 25V16a13 13 0 0 1 26 0v9M10 23v-7a8 8 0 0 1 16 0v7M2 27q4-2 8 0t8 0t8 0t8 0M5 32q3-1 6 0t7 0t7 0t6 0"/></svg>
+<strong>DREAMCORE</strong><span>無人泳池</span>
+</header>
+<button id="sound" aria-label="切換靜音" title="靜音 M"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path id="off" d="M16 10l5 5m0-5-5 5"/></svg></button>
+<button id="pause" hidden aria-label="暫停">Ⅱ</button>
+<section id="menu">
+<div id="settings" hidden>
+<h1>暫停探索</h1>
+<label>音量<input id="volume" type="range" min="0" max="100" value="55"></label>
+<label>畫質<select id="quality"><option>低</option><option selected>中</option><option>高</option></select></label>
+<label>減少動態效果<input id="reduce" type="checkbox"></label>
+<button id="reset">返回起點</button>
+</div>
+<button id="start" disabled><svg width="14" height="16" viewBox="0 0 14 16"><path fill="currentColor" d="M1 2Q1 0 3 1L13 7Q14 8 13 9L3 15Q1 16 1 14Z"/></svg><span>準備中</span></button>
+</section>
+<div id="hint" role="status" hidden></div>
+<div id="fade"></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
