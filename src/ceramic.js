@@ -46,7 +46,7 @@ export async function ceramic(time){
   textures.push(probes,focus)
   function material(color,kind='tile'){
     const glaze=kind==='deck'?.42:kind==='plaster'?0:1
-    const mat=new T.MeshStandardMaterial({color,map,normalMap,normalScale:new T.Vector2(.53,.53),roughnessMap})
+    const mat=new T.MeshStandardMaterial({color,map,normalMap,normalScale:new T.Vector2(.78,.78),roughnessMap})
     mat.onBeforeCompile=s=>{
       s.uniforms.glaze={value:glaze}
       s.uniforms.probes={value:probes}
@@ -58,23 +58,26 @@ export async function ceramic(time){
         .replace('#include <map_fragment>',`
           vec3 scan=texture2D(map,vMapUv).rgb;
           float value=dot(scan,vec3(.38,.48,.14));
-          float chalk=mix(.87,clamp(.84+(value-.48)*1.44,.34,1.),min(1.,glaze+.55));
+          float chalk=mix(.87,clamp(.84+(value-.48)*1.86,.26,1.),min(1.,glaze+.55));
           // A second scale breaks up the half-metre repeat of the original scan.
           float mineral=texture2D(map,vMapUv*.143+vec2(.23,.17)).g-.55;
           float batch=fract(sin(dot(floor(vMapUv*5.),vec2(41.2,7.39)))*4923.74);
-          float tint=(batch-.5)*.068;
+          float tint=(batch-.5)*.081;
+          vec2 cell=abs(fract(vMapUv*5.)-.5);
+          float grout=smoothstep(.471,.499,max(cell.x,cell.y))*(1.-smoothstep(.15,.45,length(fwidth(vMapUv*5.))));
+          diffuseColor.rgb*=1.-.13*grout*glaze;
           diffuseColor.rgb*=chalk*(vec3(1.)+vec3(.4,.32,.24)*mineral+vec3(tint,tint*.83,tint*.57));
         `)
         .replace('#include <roughnessmap_fragment>',`
           vec2 arm=texture2D(roughnessMap,vRoughnessMapUv).rg;
           float wet=exp(-abs(wp.y-.29)*7.);
-          float roughnessFactor=clamp(.34+.78*arm.g-.35*glaze-.14*wet+.15*mineral,.15,.95);
-          diffuseColor.rgb*=mix(.5,1.,arm.r);
+          float roughnessFactor=clamp(.34+.78*arm.g-.35*glaze-.14*wet+.15*mineral+.24*grout,.15,.95);
+          diffuseColor.rgb*=mix(.27,1.,arm.r)*(1.-.15*wet);
         `)
         .replace('#include <lights_fragment_end>',`
           #include <lights_fragment_end>
           vec3 wn=normalize(nonPerturbedNormal*mat3(viewMatrix));
-          reflectedLight.indirectDiffuse=diffuseColor.rgb*(indirect(wp,wn)*1.02+.048);
+          reflectedLight.indirectDiffuse=diffuseColor.rgb*(indirect(wp,wn)*vec3(.86,1.02,1.17)+vec3(.033,.055,.078));
         `)
         .replace('#include <opaque_fragment>',`
         

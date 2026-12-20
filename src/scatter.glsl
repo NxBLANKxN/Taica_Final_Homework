@@ -20,5 +20,10 @@ void main(){
     sum+=step(light.z,z)*(.74+.26*smoothstep(0.,5.,samplePos.y));
   }
   float forward=pow(max(0.,dot(dir,normalize(vec3(-.67,1.,.42)))),4.);
+  #ifdef SCHOOL
+  forward=pow(max(0.,dot(dir,normalize(vec3(-22.,9.,-10.)))),3.);
+  gl_FragColor=vec4(sum*stepSize*(.006+.015*forward));
+  #else
   gl_FragColor=vec4(sum*stepSize*(.006+.052*forward));
+  #endif
 }

@@ -53,18 +53,19 @@ export function ambience(ctx,output,room){
   }
   sources=new Set();world=id;delay=[2,3.4,6,2.8][id]
   bed=gain(0,output);bed.gain.setTargetAtTime(1,t,.32)
-  if(id===0){wind(155,1.3,.062,.09);wind(640,3,.012,.31)}
+  // Pool ambience comes from spatial water recordings.
   if(id===1){wind(235,1.15,.15,.081);wind(2200,1.6,.029,.18)}
   if(id===2){wind(106,3,.083,.067);wind(490,4,.018,.139)}
   if(id===3){wind(320,1.45,.134,.069);wind(965,2,.04,.14)}
  }
  function update(dt,p,y){
+  if(world===1)bed.gain.setTargetAtTime(p.z< -9?.065:1,at(),.45)
   height=y-1.5
   delay-=dt
   if(delay>0)return
   delay=[5,8,19,10][world]+Math.random()*5
   const side=Math.random()*1.4-.7
-  if(world===0){note(860,.022,.14,0,side,1.6);note(1280,.009,.095,.13,side,1.28)}
+
   if(world===1&&p.z> -9){
    for(let i=0;i<3;i++)note([2100,2520,2090][i],.013,.24,i*.165,side,i===1?.72:1.26)
   }
@@ -81,6 +82,6 @@ export function ambience(ctx,output,room){
   }
   if(world===3)bell(523.25*Math.pow(2,Math.round(height/1.6)*.25),.009,0,left?-.26:.26)
  }
- function open(){bell(622,.028,0,.77);bell(830,.016,.32,.77)}
+ function open(){rustle(375,.094,.73,.86);note(184,.024,.85,.21,.82,.64);note(83,.033,.39,.87,.68)}
  return {change,update,step,open}
 }

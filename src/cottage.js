@@ -1,8 +1,10 @@
 import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {finish} from './detail.js'
-export function cottage(scene){
- const leaves=[],bronze=new T.MeshStandardMaterial({color:0xe2b46e,roughness:.32,metalness:.48})
- const cube=new T.BoxGeometry(),oak=finish(0x875135,3),inset=finish(0x633b2c,3),rim=finish(0xb68858,3)
+export function cottage(scene,library){
+ const leaves=[],bronze=new T.MeshStandardMaterial({color:0xb6985d,roughness:.35,metalness:.77})
+ const cube=new RoundedBoxGeometry(1,1,1,1,.034),oak=finish(0x875135,3),inset=finish(0x633b2c,3),rim=finish(0xb68858,3)
+ for(const m of [oak,inset,rim])library.attach(m,3)
  for(const side of [-1,1]){
   const root=new T.Group()
   function part(x,y,z,w,h,d,m){
@@ -32,7 +34,8 @@ export function cottage(scene){
  return {
   near,blocked:()=>amount<.86,
   toggle(p){
-   if(!near(p))return
+   const dx=-p.x,dz=-8.56-p.z,d=Math.hypot(dx,dz)
+   if(d>2||(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)<.45*d)return
    if(open&&Math.abs(p.z+8.56)<.58)return '門口有人，請退一步再關門'
    open=!open;manual=true;return open?'木門開啟':'木門關上'
   },

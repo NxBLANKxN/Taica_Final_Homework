@@ -1,7 +1,7 @@
 import * as T from 'three'
 import scatter from './scatter.glsl?raw'
 
-export function atmosphere(renderer,camera,sun){
+export function atmosphere(renderer,camera,sun,school=false){
   const hdr=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(1,1)})
   const mask=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:T.HalfFloatType,format:T.RedFormat})
   const mist=mask(),scratch=mask()
@@ -21,7 +21,7 @@ export function atmosphere(renderer,camera,sun){
     mesh.frustumCulled=false
     return mesh
   }
-  const volume=pass(scatter)
+  const volume=pass(school?'#define SCHOOL\n'+scatter:scatter)
   // Filter the shadow samples at their native low resolution before compositing.
   const blur=pass(`
     varying vec2 v;
@@ -35,16 +35,26 @@ export function atmosphere(renderer,camera,sun){
     }`)
   const finish=pass(`
     varying vec2 v;
-    uniform sampler2D colorTex,mistTex;
+    uniform sampler2D colorTex,mistTex,depthTex;
+    float depthAt(vec2 uv){return .035/(1.-texture2D(depthTex,uv).r*.99972);}
     uniform vec2 pixel;
     void main(){
       vec3 rgb=texture2D(colorTex,v).rgb;
-      vec3 haze=texture2D(mistTex,v).r*vec3(1.24,.78,.27);
+      vec3 haze=texture2D(mistTex,v).r*vec3(1.12,.78,.43);
       // Reconstruct high contrast edges and limit the highlight bleed.
       vec3 a=texture2D(colorTex,v+pixel*.65).rgb;
       vec3 b=texture2D(colorTex,v-pixel*.65).rgb;
       float contrast=smoothstep(.09,.5,abs(a.g-b.g));
       rgb=mix(rgb,(a+b)*.5,.42*contrast);
+      // Paired depth taps cancel linear slopes on flat walls.
+      float z=depthAt(v),ao=0.;
+      for(int i=0;i<4;i++){
+        float angle=float(i)*2.4;
+        vec2 delta=pixel*vec2(cos(angle),sin(angle))*clamp((22.+float(i)*20.)/z,1.,19.);
+        vec2 dz=(z-vec2(depthAt(v+delta),depthAt(v-delta)))/max(z,.25);
+        ao+=smoothstep(.002,.038,dz.x+dz.y)*(1.-smoothstep(.042,.18,length(dz)));
+      }
+      rgb*=1.-ao*.056;
       rgb+=haze+min(vec3(.055),max(a+b-2.7,0.)*.022);
       gl_FragColor=vec4(rgb,1.);
       #include <tonemapping_fragment>
@@ -55,11 +65,14 @@ export function atmosphere(renderer,camera,sun){
     resize(level){
       enabled=level>0&&renderer.extensions.has('EXT_color_buffer_float')
       const {width:w,height:h}=renderer.domElement
-      const div=level===2?2:3
-      hdr.setSize(w,h)
+      const div=level===2?2:4
+      // Keep the UI and final composite at native resolution. Bound the cost of
+      // the corridor's many overlapping material layers at 1080p and above.
+      const scale=school&&level===1?Math.min(1,900/h):1
+      hdr.setSize(Math.round(w*scale),Math.round(h*scale))
       mist.setSize(Math.ceil(w/div),Math.ceil(h/div))
       scratch.setSize(mist.width,mist.height)
-      shared.pixel.value.set(1/w,1/h)
+      shared.pixel.value.set(1/hdr.width,1/hdr.height)
       shared.steps.value=level===2?20:9
     },
     draw(scene){

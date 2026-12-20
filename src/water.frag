@@ -25,14 +25,15 @@ void main(){
     float front=len-age*1.36;
     n+=offset/max(len,.01)*sin(front*31.)*event.w*exp(-age*1.52-front*front*14.);
   }
+  n+=r/max(.01,d)*2.3*exp(-abs(d-.17)*55.);
   vec3 normal=normalize(vec3(n.x*.074,1.,n.y*.074));
-  float f=.125+.875*pow(1.-max(dot(normal,eye),0.),4.3);
+  float f=.086+.914*pow(1.-max(dot(normal,eye),0.),4.3);
   vec2 shift=n*vec2(.005,.016)*min(1.,9./clip.w);
   vec3 ref=texture2D(reflection,vec2(1.-uv.x,uv.y)+shift).rgb;
   vec3 bed=texture2D(floorMap,uv+shift*.62).rgb;
   float path=.23/max(eye.y,.095);
-  vec3 transmit=exp(-path*vec3(1.69,.73,.97));
-  vec3 under=bed*transmit+vec3(.021,.18,.155)*(1.-transmit);
+  vec3 transmit=exp(-path*vec3(1.85,.69,.75));
+  vec3 under=bed*transmit+vec3(.018,.162,.17)*(1.-transmit);
   vec2 shadow=r-vec2(.19,-.17);
   under*=1.-.68*exp(-dot(shadow,shadow)*22.);
   under*=1.-.34*exp(-d*d*14.);

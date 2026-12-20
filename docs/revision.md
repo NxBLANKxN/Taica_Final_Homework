@@ -1,4 +1,6 @@
-# 四境漫遊操作與更新
+# 四境漫遊操作與更新（歷史紀錄）
+
+新版操作及驗收見 [Phase 2.1](phase-2.1.md)。
 
 開啟單檔版，或以 npm ci、npm run dev 啟動。npm run build 產生 dist，node offline.mjs 產生 Dreamcore-Worlds.html。
 

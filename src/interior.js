@@ -14,7 +14,7 @@ export function furnish(scene,box,mesh,obstacles,base){
   b(3.13*s,3.53,-12,.12,.16,5.8,honey)
   for(const z of [-9.16,-14.72]){
    const x=2.23*s
-   b(x,1.93,z,1.18,1.74,.04,milk)
+   // Clear glass is fitted into the wall opening in farmhouse().
    for(const k of [-1,0,1]){
     b(x+k*.59,1.93,z+(z<-12?.04:-.04),.059,1.84,.08,honey)
     b(x,1.93+k*.89,z+(z<-12?.04:-.04),1.25,.06,.08,honey)
@@ -31,7 +31,7 @@ export function furnish(scene,box,mesh,obstacles,base){
  }
  b(0,3.29,-12,.027,.56,.027,oak)
  mesh(new T.CylinderGeometry(.16,.42,.24,32),0x3a635a,0,base+2.99,-12)
- orb(0,2.85,-12,.14,milk);light(0,2.66,-12,26)
+ orb(0,2.85,-12,.14,milk);light(0,2.66,-12,12)
  // Library
  b(-3.12,1.29,-12,.08,2.48,2.52,0x4e3022)
  for(const s of [-1,1])b(-2.88,1.29,-12+s*1.23,.53,2.48,.09,oak)

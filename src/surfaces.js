@@ -30,8 +30,8 @@ function fields(){
 }
 export function finish(color,kind){
  const metal=[0x48565a,0xb08050,0xc7924c,0xe8b55d,0xc28c54].includes(color)
- const material=new T.MeshStandardMaterial({color,roughness:metal?.32:[.78,.39,.37,.46,.89][kind],metalness:metal?.54:0})
- material.customProgramCacheKey=()=> 'patina'+kind
+ const material=new T.MeshStandardMaterial({color,roughness:metal?.32:[.78,.39,.37,.46,.89,.77,.86][kind],metalness:metal?.54:0})
+ material.customProgramCacheKey=()=> 'patina'+kind+(color===0x455763?'glass':'')
  material.onBeforeCompile=s=>{
   s.uniforms.detailAtlas={value:fields()}
   s.vertexShader='varying vec3 worldP,faceN;varying vec2 panel;\n'+s.vertexShader.replace('#include <project_vertex>',`
@@ -78,7 +78,7 @@ export function finish(color,kind){
     float stone=texture2D(detailAtlas,uvM*vec2(.32,.48)+.17*a.rr).r;
     float distV=abs(stone+.055*(b.r-.5)-.51);
     float vein=(1.-smoothstep(.003,.023+fwidth(stone),distV))*.72;
-    diffuseColor.rgb*=vec3(.97,.94,.93)+.25*(a.r-.5)-vec3(.26,.29,.32)*vein;
+    diffuseColor.rgb*=vec3(.97,.94,.93)+.25*(a.r-.5)-vec3(.105,.119,.127)*vein;
     relief=.00032*(b.g-.45*vein);
     gloss=.18*vein+.24*(a.r-.5);
    #elif ${kind} == 1
@@ -89,10 +89,13 @@ export function finish(color,kind){
     relief=.00048*(pale-chip)+.00016*b.a-.0018*edgeAmt;
    #elif ${kind} == 4
     diffuseColor.rgb*=.62+.52*a.r+.34*(b.r-.5)+.33*(a.g-.5);
+    if(cameraPosition.z< -9.&&cameraPosition.z> -14.82&&abs(cameraPosition.x)<3.15&&P.z> -7.)diffuseColor.rgb*=vec3(.53,.93,.77);
     relief=.012*a.r+.006*b.g;
    #else
     float spots=smoothstep(.68,.81,b.g);
-    diffuseColor.rgb*=.79+.36*a.r+.09*(b.r-.5)+.13*(a.g-.5)-.13*spots;
+    diffuseColor.rgb*=.70+.52*a.r+.17*(b.r-.5)+.13*(a.g-.5)-.13*spots;
+    float foot=abs(P.y-(P.z< -8.4&&P.z> -15.6&&abs(P.x)<3.7?2.6:0.));
+    if(!flatTop)diffuseColor.rgb*=1.-(.36+.15*b.r)*exp(-foot*3.4)-.14*edgeAmt;
     relief=.0017*a.r+.00055*b.g+.00022*b.a;
     gloss=.22*(a.r-.5);
    #endif
@@ -110,6 +113,11 @@ export function finish(color,kind){
    vec3 grad=(dFdx(relief)*rx+dFdy(relief)*ry)*sign(det)/max(.00000001,abs(det));
    normal=normalize(normal-grad*nearMask);
   `).replace('#include <opaque_fragment>',`
+   #if ${color===0x455763?1:0}
+    vec3 windowRay=reflect(normalize(P-cameraPosition),faceN);
+    float horizon=smoothstep(-.19,.08,windowRay.y+.07*(a.r-.5));
+    outgoingLight=mix(vec3(.027,.049,.034),vec3(.34,.52,.67),horizon)*(.82+.28*a.r);
+   #endif
    // Broad room reflections from the tall windows and luminous doorway.
    #if ${kind} == 1 || ${kind} == 3
     if(flatTop&&abs(P.z)<14.&&P.y<1.){

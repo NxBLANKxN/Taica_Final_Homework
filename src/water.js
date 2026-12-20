@@ -28,7 +28,11 @@ export function water(time){
     }
     surface.visible=true
   }
-  surface.quality=w=>targets.forEach(t=>t.getRenderTarget().setSize(w,Math.round(w*.625)))
+  surface.quality=w=>targets.forEach(t=>{
+    const rt=t.getRenderTarget()
+    rt.samples=w>=1280?4:0
+    rt.setSize(w,Math.round(w*.625))
+  })
   surface.release=()=>targets.forEach(t=>t.dispose())
   return surface
 }
