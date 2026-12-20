@@ -1,7 +1,7 @@
 import {ambience} from './soundscape.js'
 let landscape,worldId=0,footY=0
 export function select(id){worldId=id;landscape?.change(id)}
-export function opened(){landscape?.open()}
+export function opened(){landscape?.open();if(ctx)play("echo",1.56,8)}
 let ctx,master,room,load,ambient=4,wet=false
 const clips={},voices=new Set(),last={}
 export function volume(v){
@@ -55,7 +55,7 @@ export function reset(){
 }
 export function play(kind,x,z,fast=false){
   if(!ctx||!room||voices.size>=10)return
-  const dry=kind==='dry',far=kind==='shore',drop=kind==='drop',impact=kind==='impact'
+  const echo=kind==='echo',dry=kind==='dry'||echo,far=kind==='shore',drop=kind==='drop',impact=kind==='impact'
   if(dry&&worldId===1&&z>=-9){landscape.step(fast);return}
   if(dry&&worldId===3)landscape.step(fast)
   const type=dry?'hard':'water'
@@ -69,9 +69,9 @@ export function play(kind,x,z,fast=false){
   pos.setPosition(x,dry?footY+.3:footY+.12,z)
   pos.refDistance=1.6
   pos.rolloffFactor=.65
-  const start=ctx.currentTime,offset=dry?0:far?.18:drop?clip.duration*.69:.38+Math.random()*.32
+  const start=ctx.currentTime+(echo?.64:0),offset=dry?0:far?.18:drop?clip.duration*.69:.38+Math.random()*.32
   const duration=Math.min((clip.duration-offset)/rate,far?3:drop?.28:fast?.33:.52)
-  const level=dry?[.38,.28,.44,.18][worldId]:far?.23:drop?.16:impact?.68:fast?.56:.43
+  const level=echo?.165:dry?[.38,.28,.44,.18][worldId]:far?.23:drop?.16:impact?.68:fast?.56:.43
   gain.gain.setValueAtTime(0,start)
   gain.gain.linearRampToValueAtTime(level,start+(far?.22:dry?.003:.021))
   gain.gain.setTargetAtTime(0,start+duration*.55,duration*.09)

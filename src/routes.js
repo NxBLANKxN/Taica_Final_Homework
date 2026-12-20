@@ -11,7 +11,7 @@ export function ground(i,x,z){
  return 0
 }
 export function walk(i,p,dx,dz,dt,fast,loop,obstacles,closed=false){
- const angle=p.yaw,v=(fast?5:2.85)*min(dt,.1)/max(1,hypot(dx,dz))
+ const angle=p.yaw,v=(fast?4.5:2.6)*min(dt,.1)/max(1,hypot(dx,dz))
  const u=(dx*cos(angle)+dz*sin(angle))*v,w=(dz*cos(angle)-dx*sin(angle))*v
  function valid(x,z){
   if(i===1){

@@ -16,7 +16,7 @@ test('草原可直達內門，不能穿過外牆',()=>{
 test('走廊繞回一次才能入教室',()=>{
  const p=origin(2)
  assert.ok(run(2,p,0,-1,56).loop)
- run(2,p,0,-1,22,true)
+ run(2,p,0,-1,24,true)
  run(2,p,1,0,12);assert.ok(p.x<1.74)
  assert.ok(run(2,p,1,0,24,true).exit)
 })
@@ -37,7 +37,7 @@ test('校園實景的門扇、課桌碰撞、出口和重置',()=>{
  for(let i=0;i<60&&!event?.loop;i++) event=room.move(p,0,-1,.1,true)
  assert.ok(event.loop)
  let notice=false
- for(let i=0;i<22;i++)if(room.move(p,0,-1,.1,true).door)notice=true
+ for(let i=0;i<24;i++)if(room.move(p,0,-1,.1,true).door)notice=true
  assert.ok(notice)
  // Stop mid-door and walk through the aisle.
  for(let i=0;i<8;i++)room.move(p,1,0,.1,true)
@@ -45,7 +45,7 @@ test('校園實景的門扇、課桌碰撞、出口和重置',()=>{
  assert.ok(p.z<1.59-.43)
  for(let i=0;i<2;i++)room.move(p,0,-1,.1,true)
  let exit=false
- for(let i=0;i<16;i++)exit ||= !!room.move(p,1,0,.1,true).exit
+ for(let i=0;i<19;i++)exit ||= !!room.move(p,1,0,.1,true).exit
  assert.ok(exit)
  room.reset()
  const q={...origin(2),z:0}
@@ -65,12 +65,14 @@ test('跳躍不能連按浮空，能降落於不同高度',()=>{
  }
 })
 test('木門預設關閉，可從兩側開門及關門',()=>{
- const house=createDream(1),p={...origin(1),z:-6.3}
+ const house=createDream(1),p={...origin(1),z:-6.6}
  assert.equal(house.toggle(p),'木門開啟')
  for(let j=0;j<8;j++)house.move(p,0,0,.1,false)
  for(let j=0;j<14;j++)house.move(p,0,-1,.1,false)
  assert.ok(p.z< -10)
+ p.yaw=Math.PI
  assert.equal(house.toggle(p),'木門關上')
+ p.yaw=0
  for(let j=0;j<8;j++)house.move(p,0,0,.1,false)
  for(let j=0;j<10;j++)house.move(p,0,1,.1,false)
  assert.ok(p.z< -8.56)

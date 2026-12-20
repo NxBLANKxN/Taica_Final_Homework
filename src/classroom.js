@@ -24,7 +24,7 @@ export function buildExit(box,plaster,green,wood,light){
  box(front-.075,top+.14,0,.17,.065,half*2+.41,beam)
  box(front-.104,top-.04,0,.02,.019,half*2+.09,brass)
  box(front,.021,0,.38,.042,half*2,brass)
- box(x+.025,top/2,0,.035,top,half*2,light)
+ if(light)box(x+.025,top/2,0,.035,top,half*2,light)
 }
 
 // Hall side is x < 2. Both faces of the wall share the same jambs.

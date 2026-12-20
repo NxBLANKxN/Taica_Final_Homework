@@ -1,0 +1,26 @@
+Poly Haven | CC0 1.0 | https://polyhaven.com/license
+Diffuse, OpenGL normal and packed ambient occlusion / roughness / metalness. Original JPEGs, renamed for local use.
+wood_table_001 - Dimitrios Savva, Rico Cilliers - https://polyhaven.com/a/wood_table_001
+Diffuse 2k a36483628b915dabf82961ab2a62a85c
+nor_gl 2k 50dbc9fe086df00f6bce819eae6091d1
+arm 1k b39a1587c9b99e3104baedae8d5dfa48
+white_plaster_02 - Rob Tuytel - https://polyhaven.com/a/white_plaster_02
+Diffuse 2k 35f9c96c16aa0d934da7884b232f6d07
+nor_gl 2k a9fa643c4a200686ad89598b545b2adc
+arm 1k 4a5a080e2421fac4fa602680bef4c8b1
+terrazzo_tiles - Amal Kumar - https://polyhaven.com/a/terrazzo_tiles
+Diffuse 1k 12c27a579c2ed49de854b8a86e33647b
+nor_gl 1k a5f6d05f27db4151227535bdbc82c048
+arm 1k 843e281304070827482b94ed7da24bc4
+marble_01 - Rob Tuytel - https://polyhaven.com/a/marble_01
+Diffuse 2k 4eeefea16242cecb3b429ac0c8f88740
+nor_gl 2k f25efb0b61ec7ac183b3b0f4d032ed17
+arm 1k 51017a4e4f320c3b58763c66727d89c1
+clay_roof_tiles - Amal Kumar - https://polyhaven.com/a/clay_roof_tiles
+Diffuse 1k d862ac9932b09b0918b5971ddb77099c
+nor_gl 1k d861a708c94c824befc8aac668052776
+arm 1k 1c85df2500d6d9ae720cad193e3a4cec
+concrete_wall_001 - Dimitrios Savva, Rico Cilliers - https://polyhaven.com/a/concrete_wall_001
+Diffuse 1k 7be71d950acf3cf0d7927e4255a63b38
+nor_gl 1k 8e2d51bd8a45f18b0612a9686992958c
+arm 1k df78b9b1bc3a2240517971192a9c8a36

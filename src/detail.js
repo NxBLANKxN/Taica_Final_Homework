@@ -16,7 +16,7 @@ export function meadow(scene,rnd,ground){
 }
 export function drift(scene,rnd,clock,id){
  const points=[]
- for(let i=0;i<(id===0?680:id===2?950:1450);i++){
+ for(let i=0;i<(id===0?165:id===2?115:160);i++){
   const y=id===0?rnd()*5.5+.65:rnd()*(id===2?3.6:10)
   points.push(id===0?(rnd()-.5)*4.2+(6-y)*.67:(rnd()-.5)*(id===2?3.9:37),y,rnd()*31-15.5)
  }
@@ -29,8 +29,8 @@ export function drift(scene,rnd,clock,id){
  p.x+=sin(seed+clock*.54)*.35;p.y+=sin(clock*.75+seed)*.18;
  vec4 mv=modelViewMatrix*vec4(p,1.);
  gl_Position=projectionMatrix*mv;
- gl_PointSize=clamp(21./max(.2,-mv.z),1.,5.);
- brightness=(.33+.29*sin(seed+clock*1.4))*smoothstep(.25,1.5,-mv.z)*(1.-smoothstep(7.,18.,-mv.z));
+ gl_PointSize=clamp(13./max(.2,-mv.z),1.,5.);
+ brightness=(.21+.18*sin(seed+clock*1.4))*smoothstep(.25,1.5,-mv.z)*(1.-smoothstep(7.,18.,-mv.z));
  }`,fragmentShader:`varying float brightness;
  void main(){gl_FragColor=vec4(1.,.88,.58,brightness*(1.-smoothstep(.05,.5,length(gl_PointCoord-.5))));}`})
  scene.add(new T.Points(geo,mat))

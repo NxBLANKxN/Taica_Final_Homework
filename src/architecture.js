@@ -91,6 +91,9 @@ export function architecture(scene,material){
   for(const [m,parts] of batches){
     const mesh=new T.Mesh(mergeGeometries(parts),m)
     mesh.castShadow=mesh.receiveShadow=true
+    // Opaque tiles need no albedo in the shared shadow depth pass. Otherwise
+    // its cached uniform can re-upload a retired scan in the next scene.
+    mesh.onBeforeShadow=(_renderer,_object,_camera,_sun,_geometry,depth)=>{depth.map=null}
     scene.add(mesh)
     parts.forEach(g=>g.dispose())
   }
