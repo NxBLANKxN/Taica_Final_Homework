@@ -12,5 +12,5 @@ vec3 indirect(vec3 point,vec3 n){
       field+=w*texture(probes,vec3(uvw.xy,(uvw.z+layer)/6.)).rgb;
     }
   }
-  return field*(255./178.)*vec3(1.18,.88,.705);
+  return field*(255./178.)*vec3(1.24,.89,.58);
 }

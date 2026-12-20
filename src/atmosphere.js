@@ -39,7 +39,7 @@ export function atmosphere(renderer,camera,sun){
     uniform vec2 pixel;
     void main(){
       vec3 rgb=texture2D(colorTex,v).rgb;
-      vec3 haze=texture2D(mistTex,v).r*vec3(1.,.685,.34);
+      vec3 haze=texture2D(mistTex,v).r*vec3(1.24,.78,.27);
       // Reconstruct high contrast edges and limit the highlight bleed.
       vec3 a=texture2D(colorTex,v+pixel*.65).rgb;
       vec3 b=texture2D(colorTex,v-pixel*.65).rgb;

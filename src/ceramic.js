@@ -40,13 +40,13 @@ export async function ceramic(time){
   const textures=[map,normalMap,roughnessMap]
   for(const tex of textures){
     tex.wrapS=tex.wrapT=T.RepeatWrapping
-    tex.anisotropy=2
+    tex.anisotropy=6
     tex.repeat.setScalar(2)
   }
   textures.push(probes,focus)
   function material(color,kind='tile'){
     const glaze=kind==='deck'?.42:kind==='plaster'?0:1
-    const mat=new T.MeshStandardMaterial({color,map,normalMap,normalScale:new T.Vector2(.39,.39),roughnessMap})
+    const mat=new T.MeshStandardMaterial({color,map,normalMap,normalScale:new T.Vector2(.53,.53),roughnessMap})
     mat.onBeforeCompile=s=>{
       s.uniforms.glaze={value:glaze}
       s.uniforms.probes={value:probes}
@@ -59,12 +59,16 @@ export async function ceramic(time){
           vec3 scan=texture2D(map,vMapUv).rgb;
           float value=dot(scan,vec3(.38,.48,.14));
           float chalk=mix(.87,clamp(.84+(value-.48)*1.44,.34,1.),min(1.,glaze+.55));
-          diffuseColor.rgb*=chalk;
+          // A second scale breaks up the half-metre repeat of the original scan.
+          float mineral=texture2D(map,vMapUv*.143+vec2(.23,.17)).g-.55;
+          float batch=fract(sin(dot(floor(vMapUv*5.),vec2(41.2,7.39)))*4923.74);
+          float tint=(batch-.5)*.068;
+          diffuseColor.rgb*=chalk*(vec3(1.)+vec3(.4,.32,.24)*mineral+vec3(tint,tint*.83,tint*.57));
         `)
         .replace('#include <roughnessmap_fragment>',`
           vec2 arm=texture2D(roughnessMap,vRoughnessMapUv).rg;
           float wet=exp(-abs(wp.y-.29)*7.);
-          float roughnessFactor=clamp(.33+.72*arm.g-.34*glaze-.095*wet,.15,.95);
+          float roughnessFactor=clamp(.34+.78*arm.g-.35*glaze-.14*wet+.15*mineral,.15,.95);
           diffuseColor.rgb*=mix(.5,1.,arm.r);
         `)
         .replace('#include <lights_fragment_end>',`

@@ -12,10 +12,12 @@ export function valid(x,z){
 }
 function can(p,x,z){
   if(!valid(x,z)) return false
-  const a=Math.abs(x), b=Math.abs(p.x)
-  if(z< -9.25 && a>2.72 && a<3.28 && z<p.z && p.z>=-9.25)return false
-  if(z< -9.3 && ((b<=3 && a>2.72 && a>b)||(b>3 && a<3.28 && a<b))) return false
-  return Math.abs(height(x,z)-height(p.x,p.z))<.4
+  const from=height(p.x,p.z),to=height(x,z)
+  // A riser blocks ascent only if the player's feet cannot clear it.
+  const reach=Math.max(from,p.feet??from)+.34
+  if(Math.abs(x)<=3.28 && Math.abs(x)<Math.abs(p.x) && Math.abs(p.x)>3 &&
+     z< -9 && height(0,z)>reach)return false
+  return to<=reach
 }
 export function move(p,dx,dz,seconds,fast){
   const d=Math.min(.1,seconds)*(fast?4.5:2.6)

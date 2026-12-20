@@ -41,7 +41,8 @@ export function advance(b,p,prev,dt,time){
     const dx=b.x-p.x+vx*b.lag,dz=b.z-p.z+vz*b.lag
     const d=Math.hypot(dx,dz)||.00001
     const nx=dx/d,nz=dz/d
-    if(d<.28+radius){
+    const touchingWater=(p.feet??0)<=.49
+    if(touchingWater&&d<.28+radius){
       const closing=(vx-b.vx)*nx+(vz-b.vz)*nz
       const j=Math.max(0,closing*1.25)+(.495-d)*step*110
       impulse(b,nx,nz,j)
@@ -50,7 +51,7 @@ export function advance(b,p,prev,dt,time){
         b.vy-=Math.min(.67,j*.14)
         b.cooldown=.35
       }
-    }else if(d<1.35){
+    }else if(touchingWater&&d<1.35){
       impulse(b,nx,nz,Math.hypot(vx,vz)*(1.35-d)*.45*step)
     }
     const drag=Math.exp(-step*(.86+.38*Math.hypot(b.vx,b.vz)))
