@@ -38,7 +38,7 @@ float c1=texture2D(focus,w+vec2(.028,-.021)*t).r;
 float c2=texture2D(focus,mat2(.94,.87,-.87,.94)*w-.032*t).r;
 float light=(c1*c1+c2*c2)*.45+1.8*c1*c2;
 float intensity=h<.22?.14+1.7*shade:vertical*(.25+1.22*shade)*exp(-h*.43);
-outgoingLight+=vec3(1.,.85,.55)*light*intensity;
+outgoingLight+=vec3(1.1,.79,.35)*light*intensity;
 // Soft window bars reflected by the glaze.
 vec3 R=reflectionRay;
 vec3 roof=wp+R*(6.5-h)/max(.04,R.y);

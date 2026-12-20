@@ -37,7 +37,7 @@ void main(){
   under*=1.-.68*exp(-dot(shadow,shadow)*22.);
   under*=1.-.34*exp(-d*d*14.);
   vec3 col=mix(under,ref*vec3(.94,1.,.99),f);
-  col+=vec3(2.,1.75,1.4)*pow(max(dot(reflect(-eye,normal),normalize(vec3(-.67,1.,.42))),0.),420.);
+  col+=vec3(2.2,1.58,.68)*pow(max(dot(reflect(-eye,normal),normalize(vec3(-.67,1.,.42))),0.),420.);
   gl_FragColor=vec4(col,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

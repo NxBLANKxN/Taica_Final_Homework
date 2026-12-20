@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {drift} from './detail.js'
 import {ceramic} from './ceramic.js'
 import {water} from './water.js'
 import {advance,createBall} from './ball.js'
@@ -6,32 +7,24 @@ import {rubber,splashes} from './effects.js'
 
 import {architecture} from './architecture.js'
 function daylight(scene){
-  scene.fog=new T.FogExp2(0xffecd1,.012)
+  scene.fog=new T.FogExp2(0xfff2d8,.014)
   const sky=new T.Mesh(new T.SphereGeometry(85,48,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
     void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec3 dir;
-    float hash(vec2 p){return fract(sin(dot(p,vec2(14.37,68.94)))*4375.3);}
-    float noise(vec2 p){
-      vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-      return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-    }
+    // A featureless luminous sky also fills the reflected view through the roof.
     void main(){
       vec3 d=normalize(dir);
-      vec2 q=vec2(atan(d.x,-d.z)*5.,d.y*9.)+vec2(4.88,.81);
-      float v=0.,w=.57;
-      for(int i=0;i<6;i++){v+=noise(q)*w;q=q*2.05+4.;w*=.52;}
-      vec3 c=mix(vec3(.51,.81,1.31),vec3(.045,.35,.93),smoothstep(-.14,.36,d.y));
-      float opening=smoothstep(.93,.996,-d.z);
-      v-=opening*.36*smoothstep(.037,.102,d.y);
-      c=mix(c,vec3(.083,.47,.96),opening*.84);
-      gl_FragColor=vec4(mix(c,mix(vec3(.68,.74,.87),vec3(2.4,2.1,1.85),smoothstep(.48,.74,v)),smoothstep(.53,.69,v)),1.);
+      float height=smoothstep(-.18,.92,d.y);
+      float glow=pow(max(dot(d,normalize(vec3(-.67,1.,.42))),0.),6.);
+      vec3 mist=mix(vec3(3.8,3.66,3.40),vec3(2.85,2.83,2.78),height);
+      gl_FragColor=vec4(mist+glow*vec3(1.2,.92,.55),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
   }))
-  const glass=new T.MeshPhysicalMaterial({color:0xd5eff9,roughness:.15,transparent:true,opacity:.072,depthWrite:false,side:T.DoubleSide})
+  const glass=new T.MeshPhysicalMaterial({color:0xfff6df,roughness:.15,transparent:true,opacity:.072,depthWrite:false,side:T.DoubleSide})
   glass.forceSinglePass=true
   const pane=new T.BoxGeometry(4.1,.019,32)
   for(const sign of [-1,1]){
@@ -40,8 +33,8 @@ function daylight(scene){
     panel.position.set(2*sign,7.01,0)
     scene.add(panel)
   }
-  scene.add(sky,new T.HemisphereLight(0xffeada,0xb7d6cf,.91))
-  const sun=new T.DirectionalLight(0xffd5a0,6.6)
+  scene.add(sky,new T.HemisphereLight(0xffdfa7,0xb7d6cf,.91))
+  const sun=new T.DirectionalLight(0xffbf65,7.4)
   sun.position.set(-13.4,20,8.4)
   sun.castShadow=true
   Object.assign(sun.shadow.camera,{left:-20,right:20,top:21,bottom:-21,near:.2,far:60})
@@ -57,6 +50,8 @@ export async function load(){
   const {material,textures}=await ceramic(time)
   architecture(scene,material)
   const sun=daylight(scene)
+  let seed=177
+  drift(scene,()=> (seed=seed*16807%2147483647)/2147483647,time,0)
   const surface=water(time)
   const orb=rubber()
   orb.receiveShadow=true

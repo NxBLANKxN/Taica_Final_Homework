@@ -1,3 +1,6 @@
+import {startJump,vertical} from './motion.js'
+import {createDream} from './dreams.js'
+import {titles,origin} from './routes.js'
 import * as T from 'three'
 import {move,spawn,height,deck} from './player.js'
 import {atmosphere} from './atmosphere.js'
@@ -39,12 +42,30 @@ async function init(){
   const camera=new T.PerspectiveCamera(54,1,.035,125)
   const pool=await (await import('./pool.js')).load()
   const air=atmosphere(renderer,camera,pool.sun)
+  let world=0,dream=null
+  const buttons=[...document.querySelectorAll('[data-world]')]
+  function choose(id,arrive=false){
+    dream?.dispose()
+    world=id
+    audio.select(id)
+    dream=id?createDream(id):null
+    $('title').textContent=titles[id]
+    document.title='Dreamcore · '+titles[id]
+    for(const b of buttons)b.setAttribute('aria-pressed',String(+b.dataset.world===id))
+    reset(arrive)
+    dream?.quality($('quality').selectedIndex)
+    const link=new URL(location.href)
+    link.hash=['pool','meadow','school','sky'][id]
+    try{history.replaceState(null,'',link)}catch{}
+  }
+  buttons.forEach(b=>b.onclick=()=>choose(+b.dataset.world))
   function resize(){
     const level=$('quality').selectedIndex
     renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5][level]))
     renderer.setSize(innerWidth,innerHeight)
     camera.aspect=innerWidth/innerHeight
     camera.updateProjectionMatrix()
+    dream?.quality(level)
     pool.quality(level)
     air.resize(level)
   }
@@ -55,9 +76,12 @@ async function init(){
   $('volume').oninput=()=>audio.volume(gain())
   $('sound').onclick=mute
   let previous={...player}
+  const floor=()=>dream?dream.floor(player):height(player.x,player.z)
   function reset(alternate=false){
     keys.clear()
-    player=spawn(alternate)
+    player=world?origin(world):spawn(alternate)
+    dream?.reset()
+    player.feet=floor()
     pool.enter()
     previous={...player}
     audio.reset()
@@ -77,7 +101,7 @@ async function init(){
     audio.volume(0)
     if(transition){
       transition=0
-      reset(true)
+      reset()
       $('fade').style.opacity=0
     }
   }
@@ -97,7 +121,8 @@ async function init(){
     running=true
     menu.hidden=true
     document.body.classList.add('play')
-    if(!menu.classList.contains('paused'))hint('WASD 移動　·　滑鼠環視　·　Shift 加速\nM 靜音　·　R 重置　·　Esc 暫停')
+    if(world)hint(['','靠近白屋　·　WASD 移動　·　空白鍵跳躍','沿走廊前進，留意右手邊的門。','沿著階梯走向門框。'][world])
+    else if(!menu.classList.contains('paused'))hint('WASD 移動　·　滑鼠環視　·　Shift 加速\nM 靜音　·　R 重置　·　Esc 暫停')
     audio.enable(gain()).catch(()=>hint('音訊無法啟用，仍可繼續探索'))
     try{canvas.requestPointerLock()?.catch(fallback)}catch{fallback()}
   }
@@ -116,6 +141,8 @@ async function init(){
     if(e.code==='KeyM')mute()
     if(transition)return
     if(e.code==='KeyR')return reset()
+    if(e.code==='Space'){e.preventDefault();startJump(player,floor());return}
+    if(e.code==='KeyE'){const m=dream?.toggle(player);if(m)hint(m);return}
     keys.add(e.code)
   }
   window.onkeyup=e=>keys.delete(e.code)
@@ -127,27 +154,44 @@ async function init(){
     if(running && transition){
       const old=transition
       transition+=dt
-      if(old<.65 && transition>=.65)reset(true)
+      if(old<.65 && transition>=.65){
+        choose((world+1)%4,true)
+        hint(['無人泳池','無盡草原　·　走進白屋','寂靜校園　·　沿著走廊往前','天空階梯'][world])
+      }
       $('fade').style.opacity=Math.max(0,1-Math.abs(transition-.65)/.65)
       if(transition>=1.3){transition=0;audio.volume(gain())}
     }else if(running){
       const {x,z}=player
-      const event=move(player,held('KeyD')-held('KeyA'),held('KeyS')-held('KeyW'),dt,held('ShiftLeft')||held('ShiftRight'))
-      const dry=deck(player.x,player.z)||player.z< -9.34&&Math.abs(player.x)<=3
-      audio.listen(player,eye,dt,!dry)
-      steps+=Math.hypot(player.x-x,player.z-z)
+      const event=(dream?dream.move.bind(dream):move)(player,held('KeyD')-held('KeyA'),held('KeyS')-held('KeyW'),dt,held('ShiftLeft')||held('ShiftRight'))
+      if(event.edge){reset();hint('回到場景起點');return}
+      if(event.house)hint('靠近自動開門　·　E 開關木門')
+      if(event.loop)audio.opened()
+      if(event.loop)hint("你又回到同一條走廊。右邊的門開了。")
+      if(event.door)hint('右側教室已開啟　·　向右走進教室')
+      const dry=world!==0||deck(player.x,player.z)||player.z< -9.34&&Math.abs(player.x)<=3
+      const landed=vertical(player,floor(),dt)
+      if(world===3&&player.feet< -3){reset();hint('回到階梯起點');return}
+      audio.listen(player,eye,dt,!dry,world)
+      if(player.air)steps=0
+      else if(landed)steps=.95
+      else if(!event.loop)steps+=Math.hypot(player.x-x,player.z-z)
       if(steps>.94){
         steps%=.94
         audio.play(dry?"dry":"wet",player.x,player.z,!!(held("ShiftLeft")||held("ShiftRight")))
         if(!dry)pool.splash(player.x,player.z,.66)
       }
-      if(event.exit){transition=.001;keys.clear();audio.volume(0)}
-      if(!Number.isFinite(player.x+player.z)||Math.abs(player.z)>17||Math.abs(player.x)>11)reset()
+      if(event.exit&&(world!==3||player.feet>=6.35)){transition=.001;keys.clear();audio.volume(0)}
+      if(!Number.isFinite(player.x+player.z)||(!world&&(Math.abs(player.z)>17||Math.abs(player.x)>11)))reset()
     }
-    const target=height(player.x,player.z)+1.6
-    eye=Math.abs(target-eye)>.4?target:T.MathUtils.lerp(eye,target,1-Math.exp(-dt*20))
+    const target=player.feet+1.6
+    eye=player.air||Math.abs(target-eye)>.4?target:T.MathUtils.lerp(eye,target,1-Math.exp(-dt*20))
     camera.position.set(player.x,eye,player.z)
     camera.rotation.set(player.pitch,player.yaw,0,'YXZ')
+    if(dream){
+      dream.update(running||!menu.classList.contains('paused')?dt:0,camera,$('reduce').checked)
+      renderer.render(dream.scene,camera)
+      return
+    }
     if((running&&!transition)||!menu.classList.contains('paused')){
       const impact=pool.update(dt,player,previous,$('reduce').checked)
       if(impact)audio.play('impact',impact.x,impact.z)
@@ -156,6 +200,7 @@ async function init(){
     }
     air.draw(pool.scene)
   }
+  choose(Math.max(0,['#pool','#meadow','#school','#sky'].indexOf(location.hash||'#meadow')))
   frame(last)
   start.disabled=false
   start.querySelector('span').textContent='進入夢境'
@@ -164,6 +209,7 @@ async function init(){
   addEventListener('pagehide',e=>{
     if(e.persisted)return
     renderer.setAnimationLoop(null)
+    dream?.dispose()
     pool.leave()
     air.dispose()
     pool.dispose()
